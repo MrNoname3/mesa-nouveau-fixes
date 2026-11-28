@@ -16,6 +16,8 @@ Tested on a GeForce GT 240M (VP4) with FFmpeg through VA-API: the 25
 frames of the VC-1 Main conformance stream SMM0015 now match software
 decoding. Before, they were garbage and VP hung after the 16th. FFmpeg's
 Simple samples sb-spl-q80 and sb-spl-q94 match software decoding too.
+
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  src/gallium/drivers/nouveau/nouveau_vp3_video_bsp.c | 12 ++++++++++++
  src/gallium/drivers/nouveau/nouveau_vp3_video_vp.c  |  1 -

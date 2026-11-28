@@ -13,6 +13,9 @@ For planar formats, take the storage type of the first plane's format.
 Tested by Youssef Mahmoud on a GK104: Brave and Discord decode in
 hardware; before, their GPU process kept restarting and playback fell
 back to software decoding.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  .../drivers/nouveau/nvc0/nvc0_resource.c      | 19 +++++++++++++++----
  1 file changed, 15 insertions(+), 4 deletions(-)

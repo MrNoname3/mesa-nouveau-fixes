@@ -20,6 +20,11 @@ SA10143 and ilaced_twomv now match software decoding, with no GPU errors
 results with Mesa main on a GeForce 210 and on a GeForce GT 520M (Fermi,
 nvc0 code). With vuc-vc1-1 missing or unreadable, interlaced pictures are
 refused as before. Progressive VC-1, H.264 and MPEG-2 decode as before.
+
+Which microcode NVIDIA's driver loads for each picture type comes from
+MrNoname3's valgrind-mmt traces.
+
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c       | 76 ++++++++++++++-----
  .../drivers/nouveau/nouveau_vp3_video.h       | 41 ++++++++++

@@ -25,6 +25,9 @@ other drivers, so it is left out here.
 
 On Mesa 25.2 the weave shader uses nir_txf_deref(): nir_txf() with
 named sources came in 25.3.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c       |  19 ++-
  .../drivers/nouveau/nv50/nv50_context.h       |   2 +

@@ -22,6 +22,9 @@ make, and is Mesa !46660 without its last commit:
 The last commit of !46660 removes PIPE_VIDEO_CAP_SUPPORTS_PROGRESSIVE,
 which nothing queries any more. It is a cleanup that also touches five
 other drivers, so it is left out here.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c       |  19 ++-
  .../drivers/nouveau/nv50/nv50_context.h       |   2 +

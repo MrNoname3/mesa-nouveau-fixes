@@ -19,6 +19,9 @@ Tested on a GeForce GT 240M (VP4) with ffmpeg decoding through VA-API
 and quitting after a few frames: without this patch the first run left
 the channel busy, with it ten runs, quitting after 12 to 75 frames, were
 all clean.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
+Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c        | 18 ++++++++++++++++++
  1 file changed, 18 insertions(+)

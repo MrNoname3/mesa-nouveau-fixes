@@ -15,6 +15,7 @@ Create the driver surface from the template in the hooks. nv84_video.c
 passes a real nv50_surface, so it calls the internal helper directly.
 
 Fixes: 718e277ab56e ("util/surface: delete more pipe_context::create_surface usage")
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 ---
  .../drivers/nouveau/nv50/nv50_context.h       |  6 ++
  .../drivers/nouveau/nv50/nv50_surface.c       | 71 +++++++++++++----

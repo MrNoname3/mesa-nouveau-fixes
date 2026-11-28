@@ -18,6 +18,8 @@ Tested on a GeForce GT 240M with ffmpeg's scale_vaapi converting to
 yuv420p: decoded H.264 now matches software decoding on all three
 planes, where the V plane was at 7 dB PSNR before. Converting RGB
 frames, the V plane went from 6.9 to 24.5 dB, level with the U plane.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 ---
  src/gallium/auxiliary/vl/vl_compositor.c     | 34 ++++++++++++--------
  src/gallium/auxiliary/vl/vl_compositor.h     |  3 ++

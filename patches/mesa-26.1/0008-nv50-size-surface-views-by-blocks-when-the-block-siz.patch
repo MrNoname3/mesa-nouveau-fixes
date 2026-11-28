@@ -21,6 +21,8 @@ YUYV or UYVY frame through VA left 3 RT_FAULT lines in the kernel log,
 starting mpv --hwdec=vaapi 6, and mpv --vo=dmabuf-wayland 54. With this
 patch there are none, and the uploaded frames still read back
 unchanged.
+
+Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 ---
  src/gallium/drivers/nouveau/nv50/nv50_miptree.c | 13 +++++++++++++
  1 file changed, 13 insertions(+)
