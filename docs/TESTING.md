@@ -256,7 +256,9 @@ try, and the next program that decodes freezes the GPU: reboot before
 decoding again. The patched driver leaves nothing, run after run, and two
 programs can decode at the same time.
 
-## 10. Conversion to three-plane formats keeps the colours (0007)
+<a id="10-conversion-to-three-plane-formats-keeps-the-colours-0007"></a>
+
+## 10. Conversion to three-plane formats keeps the colours (0007, 0029)
 
 VA video processing converts surfaces to I420 or YV12 for players that ask
 for them. Compare each plane of the converted frames with software decoding:
@@ -270,7 +272,10 @@ LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v info -hwaccel vaapi -hwaccel_output_format v
 
 Stock Mesa writes U into the V plane: `v:` is around 7 dB and the colours turn
 green and magenta. With 0007, `y:`, `u:` and `v:` are all `inf`, identical to
-software decoding. Without 0006, let stock Mesa decode the whole clip instead
+software decoding. 0029 keeps them there now that 0002 gives nouveau's
+decoders progressive buffers: without it the shaders read each frame as two
+fields, every converted line blends two lines of the frame, and `y:` drops
+to about 36 dB. Without 0006, let stock Mesa decode the whole clip instead
 of using `-frames:v`.
 
 The same applies to RGB frames converted to YUV:

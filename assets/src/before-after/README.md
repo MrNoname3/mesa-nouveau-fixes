@@ -32,6 +32,16 @@ sh grab.sh $WITHOUT bbb-yt.mp4 600 719 6 before $VPP
 sh grab.sh $WITH bbb-yt.mp4 600 719 6 after $VPP
 python3 video-gif.py before after vpp-colours.gif 0007 0 0 1280 720 0.5 100
 
+# 0029: the same conversion, on the clip of TESTING.md check 10; a third
+# panel shows how far the two sequences differ, 8 times over, and the
+# crop is the one hotspot.py picks (hotspot.py before after 480 270)
+sh grab.sh $WITHOUT bbb-1080p30-5M.mp4 120 239 6 before $VPP
+sh grab.sh $WITH bbb-1080p30-5M.mp4 120 239 6 after $VPP
+python3 video-gif.py --diff 8 \
+        --note "Difference ×8 between the two: without 0029 every converted line blends two lines of the frame.
+Luma PSNR against software decoding: 35.8 dB without 0029; with it the conversion is identical on all three planes." \
+        before after vpp-detail.gif 0029 672 496 480 270 1.0 100
+
 # 0009, with software decoding as a reference
 sh grab.sh sw FRext_HPCVMOLQ_BRCM_B.264 0 99 10 sw
 sh grab.sh $WITHOUT FRext_HPCVMOLQ_BRCM_B.264 0 99 10 before

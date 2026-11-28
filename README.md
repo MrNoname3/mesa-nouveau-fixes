@@ -62,10 +62,10 @@ each buffer keeps an interlaced one for the decoder, which a shader on the
 3D engine weaves into it after each picture; on a GeForce 9800 GT that
 costs no measurable time. On GF100 and later GPUs video buffers can also
 be created with modifiers, which GStreamer's VA plugin asks for once
-surfaces can be exported. 0002 is the series of
+surfaces can be exported. 0002 is four commits of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
-in Mesa's review, without its last commit, a cleanup that touches other
-drivers. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
+in Mesa's review, which also carries 0027, 0029 and a cleanup that
+touches other drivers, left out here. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
 frontend on a GeForce 210 and a GeForce GT 520M; Youssef Mahmoud tested
 the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
 each surface in the VA frontend instead; on the GT 240M both give the same
@@ -432,6 +432,21 @@ three planes; before, the V plane was at 7 dB PSNR.
        alt="Big Buck Bunny converted to I420. Without 0007 the sky is pink, the grass bright green and the rocks purple; with 0007 the colours are right.">
 </p>
 
+##### 0029 · Converted pictures lose detail
+
+The same conversion reads its source through shaders made for two fields.
+nouveau's decoders wrote fields until 0002 gave them progressive buffers;
+since then every converted line blended two lines of the frame, and the
+luma fell to 36 dB PSNR. 0029 reads progressive sources as they are, and
+the converted frames match software decoding again
+([check 10](docs/TESTING.md#10-conversion-to-three-plane-formats-keeps-the-colours-0007-0029)).
+The loss is hard to see by eye, so a third panel shows the difference.
+
+<p align="center">
+  <img src="assets/vpp-detail.gif" width="100%"
+       alt="Grass, roots and stones from Big Buck Bunny converted to I420, in three panels. Without 0029 and with 0029 look alike; the difference panel, 8 times over, outlines every edge. Luma PSNR against software decoding: 35.8 dB without 0029; with it the conversion is identical on all three planes.">
+</p>
+
 ### Outside video
 
 #### 0004 · Garbled GTK 4 menus
@@ -463,7 +478,7 @@ H.264 decoding is exact, so a correct decoder differs on no frame.
 
 | | Mesa 25.2.8 | Mesa 25.2.8 + these patches |
 |---|---|---|
-| Firefox, H.264 1080p30 at 5 Mbit/s | software decoding, 87% of one core, 182 frames late in 35 s | **hardware, zero-copy, 25%, 4 frames late** |
+| Firefox, H.264 1080p30 at 5 Mbit/s | software decoding, 87% of one core, 182 frames late in 35 s | **hardware, zero-copy, 22%, 4 frames late** |
 | Firefox, the same clip in a loop | software decoding | **hardware decoding after every loop** |
 | Big Buck Bunny from YouTube, H.264 720p60, 0:50–1:15 | 143 of 1501 frames differ | **none** |
 | Sintel and Tears of Steel from YouTube, H.264 1080p, 25 s each | 13 of 1202 frames differ | **none** |
@@ -530,6 +545,7 @@ distributions, their own patches included.
 | [0026](#0022-0028--h264-on-vp2) | nouveau: clear the whole vpring when a vp2 decoder is created | – |
 | [0027](#0022-0028--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | – |
+| [0029](#0029--converted-pictures-lose-detail) | vl/compositor: don't weave progressive buffers in YUV conversions | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 
 ### Which GPUs need which patches
 
@@ -573,6 +589,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0020 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0021 | | | | ✓ | ✓ | ✓ | ✓ | |
 | 0022–0028 | | | ✓ | | | | | |
+| 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 
 0004 fixes the OpenGL driver of every GeForce 8 to 300 GPU, so it matters
 with or without video decoding; so do 0001 and 0013, for texture clears on
@@ -601,7 +618,9 @@ the same way, so 0019 should fix it as well. Both were tested on VP4 only.
 0021 changes MPEG-2 code that every VP3 to VP5 decoder shares; it was
 tested on VP4. 0002 changes the decoders of VP2 to VP5 and VA frontend code
 that every Mesa driver runs; with the other drivers, which already had
-progressive buffers, the frontend does what it did before. 0022 to 0028
+progressive buffers, the frontend does what it did before. 0029 changes
+compositor code that every Mesa driver without compute video processing
+runs; it matters on nouveau with 0002, and was tested on VP4. 0022 to 0028
 change VP2 code only, which the GT 240M never runs; **MrNoname3** tested them
 on a GeForce 9800 GT.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 - 2026-11-28
+## 2.0.0 - 2026-11-29
 
 - **0002 is now the driver series of Mesa's review.** nouveau's decoders
   get progressive buffers, which the VA frontend can export, instead of
@@ -9,9 +9,10 @@
   on the 3D engine weaves the fields after each picture, and on GF100 and
   later video buffers can be created with modifiers, for GStreamer's VA
   plugin. It is
-  [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
-  without its last commit, a cleanup that touches other drivers; on Mesa
-  25.2 the weave shader uses `nir_txf_deref()`. The old 0002 stays on the
+  four commits of
+  [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660),
+  which also carries 0027, 0029 and a cleanup that touches other drivers,
+  left out here; on Mesa 25.2 the weave shader uses `nir_txf_deref()`. The old 0002 stays on the
   `legacy` branch, with the rest of 1.10.0.
 - **0022 to 0028, H.264 on VP2, by MrNoname3.** Six fixes for the VP2
   decoder of GeForce 8, 9 and GT200 GPUs: GPU errors at decoder creation,
@@ -23,6 +24,13 @@
   H.264 decodes at 46 to 48 frames a second instead of 26 to 27. MrNoname3
   wrote and tested them on a GeForce 9800 GT: thanks! 0027 is also in
   !46660.
+- **0029, conversions with progressive buffers.** With the new 0002, VA
+  video processing converted NV12 frames to I420 through shaders that read
+  the source as two fields, so every converted line blended two lines of
+  the frame and the luma fell to 36 dB PSNR. 0029 reads progressive
+  sources as they are, and the converted frames match software decoding
+  again (TESTING, check 10). It changes compositor code that Mesa drivers
+  without compute video processing share, and is also in !46660.
 - **Tested-by.** The patches carry the `Tested-by` lines of the same
   commits in Mesa, for Youssef Mahmoud and MrNoname3, and the README has a
   section that thanks them.
