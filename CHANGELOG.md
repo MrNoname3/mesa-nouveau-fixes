@@ -26,6 +26,12 @@
 - **Tested-by.** The patches carry the `Tested-by` lines of the same
   commits in Mesa, for Youssef Mahmoud and MrNoname3, and the README has a
   section that thanks them.
+- **VC-1 at high quantizers matches after all.** `sb-spl-q60.avi`, which
+  the README listed as off by one in a near-black sample, matches software
+  decoding on every frame once the reference is decoded with `-flags
+  +bitexact`: the difference came from FFmpeg's approximate x86 code, not
+  from the GPU. TESTING's VC-1 checks now use that flag; SMM0005 still
+  differs, as with NVIDIA's driver.
 
 ## 1.10.0 - 2026-11-28
 

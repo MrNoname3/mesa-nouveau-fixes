@@ -399,11 +399,16 @@ decoding as in check 8, on `SMM0015.rcv`, a VC-1 Main stream from
 
 ```sh
 curl -O https://fate-suite.ffmpeg.org/vc1/SMM0015.rcv
-ffmpeg -v error -i SMM0015.rcv -pix_fmt nv12 -f framemd5 sw.md5
+ffmpeg -v error -flags +bitexact -i SMM0015.rcv -pix_fmt nv12 -f framemd5 sw.md5
 LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -hwaccel vaapi -hwaccel_output_format vaapi \
        -i SMM0015.rcv -vf hwdownload,format=nv12 -f framemd5 hw.md5
 diff <(grep -v '^#' sw.md5 | cut -d, -f6) <(grep -v '^#' hw.md5 | cut -d, -f6) | grep -c '^>'
 ```
+
+`-flags +bitexact` keeps FFmpeg's VC-1 decoder off the approximate x86
+functions it may otherwise pick. Without it the reference itself can be
+off: on the GT 240M's Core 2 with FFmpeg 6.1.1, `sb-spl-q60.avi` seemed to
+differ in 26 of 60 frames, and with it all 60 match.
 
 With 0014 no frame of the 25 differs. Without it every frame is garbage
 and the video engine hangs on frame 16, so test a driver without 0014 only
