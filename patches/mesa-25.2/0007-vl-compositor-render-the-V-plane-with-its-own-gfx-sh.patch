@@ -1,4 +1,4 @@
-From ac26b66904ca3adb438f200ba1a2c34a58abe7cb Mon Sep 17 00:00:00 2001
+From 63bd6ec883415a5feb5dad5fab39f843b1fb689e Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 16:19:29 +0200
 Subject: [PATCH 07/21] vl/compositor: render the V plane with its own gfx

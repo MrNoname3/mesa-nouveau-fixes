@@ -1,4 +1,4 @@
-From a282f43a1f37027f526ff44696ed16b43e8b0734 Mon Sep 17 00:00:00 2001
+From 2feed175d6058ac17ebcba1cfcfcc77d5f806182 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 21:34:23 +0200
 Subject: [PATCH 01/21] nv50,nvc0: don't read pipe_surface templates as

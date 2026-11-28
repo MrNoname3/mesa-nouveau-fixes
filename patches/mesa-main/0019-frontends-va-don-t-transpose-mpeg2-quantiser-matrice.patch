@@ -1,7 +1,7 @@
-From b2bf60f8ce8f80a9665ac6e08fe39a70322ebf0e Mon Sep 17 00:00:00 2001
+From c6bdaa969a6b9400c2115f3f3c75d7de71c57707 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:22:53 +0100
-Subject: [PATCH 19/21] frontends/va: don't transpose mpeg2 quantiser matrices
+Subject: [PATCH 10/12] frontends/va: don't transpose mpeg2 quantiser matrices
 
 VA-API passes the MPEG-2 quantiser matrices in zigzag scan order.
 reverse_inverse_zscan turned them into column order instead of the raster

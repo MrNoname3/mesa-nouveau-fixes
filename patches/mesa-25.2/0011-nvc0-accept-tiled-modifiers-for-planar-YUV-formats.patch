@@ -1,4 +1,4 @@
-From 9ab95d336a254535fd59cd26dcd39a69803eb3d2 Mon Sep 17 00:00:00 2001
+From 8c1eb1b373c81bf2165cc157bbcafa747bde486d Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Mon, 2 Nov 2026 10:12:21 +0100
 Subject: [PATCH 11/21] nvc0: accept tiled modifiers for planar YUV formats

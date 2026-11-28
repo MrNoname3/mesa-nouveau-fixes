@@ -1,4 +1,4 @@
-From 88ac0636e0715fca982a5711f233f9de5f5dbbf3 Mon Sep 17 00:00:00 2001
+From 1e5276a340c64fdf6c94cbc0427bec11896f3c17 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 13:41:29 +0200
 Subject: [PATCH 04/21] nv50: only push constant buffer updates through a

@@ -1,4 +1,4 @@
-From 3aa9b932b534ab5d790291ecc1223b7aa9d7b9d4 Mon Sep 17 00:00:00 2001
+From 6eede658991e116971dcd3c2beafaf66da7145b4 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Thu, 26 Nov 2026 10:37:35 +0100
 Subject: [PATCH 17/21] nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4
@@ -22,10 +22,10 @@ matching software decoding.
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/gallium/drivers/nouveau/nouveau_vp3_video.c b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-index c77c1d0..8643349 100644
+index 6247d31..021b6b9 100644
 --- a/src/gallium/drivers/nouveau/nouveau_vp3_video.c
 +++ b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-@@ -513,7 +513,7 @@ nouveau_vp3_screen_get_video_param(struct pipe_screen *pscreen,
+@@ -520,7 +520,7 @@ nouveau_vp3_screen_get_video_param(struct pipe_screen *pscreen,
        /* VP3 does not support MPEG4, VP4+ do. */
        return entrypoint == PIPE_VIDEO_ENTRYPOINT_BITSTREAM &&
           profile >= PIPE_VIDEO_PROFILE_MPEG1 &&
@@ -35,10 +35,10 @@ index c77c1d0..8643349 100644
           firmware_present(pscreen, profile);
     case PIPE_VIDEO_CAP_NPOT_TEXTURES:
 diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
-index e2538c1..e77538a 100644
+index 247c200..5fb6c54 100644
 --- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
 +++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
-@@ -818,7 +818,8 @@ nv84_screen_get_video_param(struct pipe_screen *pscreen,
+@@ -863,7 +863,8 @@ nv84_screen_get_video_param(struct pipe_screen *pscreen,
     switch (param) {
     case PIPE_VIDEO_CAP_SUPPORTED:
        codec = u_reduce_video_profile(profile);

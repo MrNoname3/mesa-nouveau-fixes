@@ -1,4 +1,4 @@
-From 71f34d6c1da0c824ef2468169a0921292e4b6ab4 Mon Sep 17 00:00:00 2001
+From d0ecdbfec1afbec2e1a2a9728a79a73f6e8225a3 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 19:40:43 +0100
 Subject: [PATCH 18/21] nouveau: give the vc1 vp the picture height

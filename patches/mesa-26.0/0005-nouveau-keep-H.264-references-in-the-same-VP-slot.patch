@@ -1,4 +1,4 @@
-From 30d1a6eb82e54faeaa09496e9e2bfdfb1f609640 Mon Sep 17 00:00:00 2001
+From dbcc94bac212b7b96f6edbe6555531f4e2d256ce Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 19:31:43 +0200
 Subject: [PATCH 05/21] nouveau: keep H.264 references in the same VP slot

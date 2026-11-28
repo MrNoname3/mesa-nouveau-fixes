@@ -1,4 +1,4 @@
-From 63cf981390ccdbfe0071c094f247285b7b9e1a25 Mon Sep 17 00:00:00 2001
+From 8679fcd5272971420553d6adfd379af9edadc2b9 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 11 Nov 2026 08:52:57 +0100
 Subject: [PATCH 12/21] nv30: don't read pipe_surface templates as nv30_surface

@@ -1,4 +1,4 @@
-From 0ff597d9e59c4b09bb11ad99961ab13907a73908 Mon Sep 17 00:00:00 2001
+From 61be6eb4eb47ad81c88c18f687ff0bdfffc3fca9 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 12:21:58 +0200
 Subject: [PATCH 03/21] nouveau/winsys: pass the drm fd when deleting

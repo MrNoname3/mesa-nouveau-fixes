@@ -1,4 +1,4 @@
-From 3dc62d5592d2cb32c8342657786c0863eb7c2b4b Mon Sep 17 00:00:00 2001
+From e05f01fa82c0b611c9d6aef20ab3c5702b49c93c Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 15:59:57 +0100
 Subject: [PATCH 14/21] nouveau: add a start code to vc1 simple and main

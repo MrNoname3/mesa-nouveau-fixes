@@ -1,4 +1,4 @@
-From 61e3e38833a8cb774b05b9a4dce33d76fd06d035 Mon Sep 17 00:00:00 2001
+From 6be161069b792c4f48e9f1b69c3d5401aae40567 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 11 Nov 2026 08:55:21 +0100
 Subject: [PATCH 13/21] nv50,nvc0: clear through a driver surface on the stack
@@ -146,7 +146,7 @@ index 11e3d42..f86e6e6 100644
  nv50_surface_from_miptree(struct nv50_miptree *mt,
                            const struct pipe_surface *templ);
 diff --git a/src/gallium/drivers/nouveau/nv50/nv50_surface.c b/src/gallium/drivers/nouveau/nv50/nv50_surface.c
-index ab10f10..7843e98 100644
+index 525263c..b4be179 100644
 --- a/src/gallium/drivers/nouveau/nv50/nv50_surface.c
 +++ b/src/gallium/drivers/nouveau/nv50/nv50_surface.c
 @@ -378,15 +378,11 @@ nv50_clear_render_target(struct pipe_context *pipe,

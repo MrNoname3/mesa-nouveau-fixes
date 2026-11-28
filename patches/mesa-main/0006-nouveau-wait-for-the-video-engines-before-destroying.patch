@@ -1,7 +1,7 @@
-From ef5ea07013e91ffc3f7a76da1d696a7966858eb5 Mon Sep 17 00:00:00 2001
+From 2a41d873d5f356cd65334c8987dfdc491aea8e7b Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 20:55:35 +0200
-Subject: [PATCH 06/21] nouveau: wait for the video engines before destroying a
+Subject: [PATCH 03/12] nouveau: wait for the video engines before destroying a
  vp3 decoder
 
 nouveau_vp3_decoder_destroy deletes the engine objects and the channels
@@ -24,10 +24,10 @@ all clean.
  1 file changed, 18 insertions(+)
 
 diff --git a/src/gallium/drivers/nouveau/nouveau_vp3_video.c b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-index 5130ed6..7753f22 100644
+index 6b242ed..69ba6b8 100644
 --- a/src/gallium/drivers/nouveau/nouveau_vp3_video.c
 +++ b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-@@ -205,8 +205,26 @@ static void
+@@ -212,8 +212,26 @@ static void
  nouveau_vp3_decoder_destroy(struct pipe_video_codec *decoder)
  {
     struct nouveau_vp3_decoder *dec = (struct nouveau_vp3_decoder *)decoder;

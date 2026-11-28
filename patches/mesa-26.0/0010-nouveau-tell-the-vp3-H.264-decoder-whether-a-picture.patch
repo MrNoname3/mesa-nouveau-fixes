@@ -1,4 +1,4 @@
-From f373ddaef6dd819503d244e6ab9adbd705c9e411 Mon Sep 17 00:00:00 2001
+From d188c0b6dbcbf51369076960848ca193fd8b4f76 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 17:30:06 +0200
 Subject: [PATCH 10/21] nouveau: tell the vp3 H.264 decoder whether a picture

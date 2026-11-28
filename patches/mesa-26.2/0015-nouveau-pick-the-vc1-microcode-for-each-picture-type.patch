@@ -1,4 +1,4 @@
-From d2237d0bf946e1691f04dcdf6228624936017792 Mon Sep 17 00:00:00 2001
+From 14ea9b41d7951e53be9018eb832a9278ffeb9222 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 15:59:58 +0100
 Subject: [PATCH 15/21] nouveau: pick the vc1 microcode for each picture type
@@ -31,10 +31,10 @@ refused as before. Progressive VC-1, H.264 and MPEG-2 decode as before.
  7 files changed, 143 insertions(+), 29 deletions(-)
 
 diff --git a/src/gallium/drivers/nouveau/nouveau_vp3_video.c b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-index 7753f22..4d19310 100644
+index 69ba6b8..67b1e90 100644
 --- a/src/gallium/drivers/nouveau/nouveau_vp3_video.c
 +++ b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-@@ -301,31 +301,20 @@ static void vp4_getpath(enum pipe_video_profile profile, char *path)
+@@ -308,31 +308,20 @@ static void vp4_getpath(enum pipe_video_profile profile, char *path)
     }
  }
  
@@ -70,7 +70,7 @@ index 7753f22..4d19310 100644
     close(fd);
  
     if (r < 0) {
-@@ -343,32 +332,79 @@ nouveau_vp3_load_firmware(struct nouveau_vp3_decoder *dec,
+@@ -350,32 +339,79 @@ nouveau_vp3_load_firmware(struct nouveau_vp3_decoder *dec,
        return 1;
     }
  
@@ -324,7 +324,7 @@ index 33f6f75..7833a93 100644
     PUSH_DATA (push, inter_addr); // 714 inter_parm
     PUSH_DATA (push, inter_addr + slice_size + bucket_size); // 718 inter_data_ofs
 diff --git a/src/gallium/drivers/nouveau/nvc0/nvc0_video.c b/src/gallium/drivers/nouveau/nvc0/nvc0_video.c
-index 9df9c33..032dd49 100644
+index 920e204..a92ac72 100644
 --- a/src/gallium/drivers/nouveau/nvc0/nvc0_video.c
 +++ b/src/gallium/drivers/nouveau/nvc0/nvc0_video.c
 @@ -76,6 +76,9 @@ nvc0_decoder_end_frame(struct pipe_video_codec *decoder,

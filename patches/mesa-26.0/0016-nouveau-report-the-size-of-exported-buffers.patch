@@ -1,4 +1,4 @@
-From 1658629bf7556416e62f7bd6b8f714bf58c7a3c5 Mon Sep 17 00:00:00 2001
+From 5cbb1fabf8a77c2007424433fd0373c899421939 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 21:40:04 +0100
 Subject: [PATCH 16/21] nouveau: report the size of exported buffers

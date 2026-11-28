@@ -1,4 +1,4 @@
-From cd0734685e759cb6662116fcfbb698053730b5f8 Mon Sep 17 00:00:00 2001
+From 57df9e2a5e7bdb62af4f799e9c8a834b96833cd7 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:21:32 +0100
 Subject: [PATCH 19/21] frontends/va: don't transpose mpeg2 quantiser matrices

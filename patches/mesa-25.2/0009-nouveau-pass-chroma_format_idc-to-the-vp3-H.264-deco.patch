@@ -1,4 +1,4 @@
-From d86d930acf61c301cd52b36095f6694affe05c05 Mon Sep 17 00:00:00 2001
+From 43cf9f34de7e30682026064e1fdfb56eb4c05e81 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 17:07:37 +0200
 Subject: [PATCH 09/21] nouveau: pass chroma_format_idc to the vp3 H.264

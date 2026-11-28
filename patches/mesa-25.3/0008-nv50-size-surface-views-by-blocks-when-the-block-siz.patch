@@ -1,4 +1,4 @@
-From f21d06d41325e2e5600738567d7b401390f41a43 Mon Sep 17 00:00:00 2001
+From 831f8471be0c721f637b2d9002ec7a0d0c6ceb0e Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 16:57:07 +0200
 Subject: [PATCH 08/21] nv50: size surface views by blocks when the block size

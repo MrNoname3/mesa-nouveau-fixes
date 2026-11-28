@@ -1,4 +1,4 @@
-From 27a2f1afef81e49f457f9d3a380b0eb49d9ddf5b Mon Sep 17 00:00:00 2001
+From 1c1fb8ed86f8ef1e5000af20530574c4a1199f2a Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:21:07 +0100
 Subject: [PATCH 20/21] frontends/va: recreate the h264 decoder only for more

@@ -1,7 +1,7 @@
-From 48d758020011d93a106cea6be3a0daf98ead59bd Mon Sep 17 00:00:00 2001
+From d98ab5dcb04d0fa46e4526ac760d8b50ffa50ad1 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 19:40:50 +0100
-Subject: [PATCH 17/21] nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4
+Subject: [PATCH 08/12] nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4
 
 The VP2 to VP5 decoders only handle 8-bit 4:2:0 H.264: they take NV12
 surfaces only and never read the bit depth or chroma format. Both
@@ -22,10 +22,10 @@ matching software decoding.
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/gallium/drivers/nouveau/nouveau_vp3_video.c b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-index 4d19310..aeabb8c 100644
+index 67b1e90..0cd71e8 100644
 --- a/src/gallium/drivers/nouveau/nouveau_vp3_video.c
 +++ b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
-@@ -503,7 +503,7 @@ nouveau_vp3_screen_get_video_param(struct pipe_screen *pscreen,
+@@ -510,7 +510,7 @@ nouveau_vp3_screen_get_video_param(struct pipe_screen *pscreen,
     case PIPE_VIDEO_CAP_SUPPORTED:
        return entrypoint == PIPE_VIDEO_ENTRYPOINT_BITSTREAM &&
           profile >= PIPE_VIDEO_PROFILE_MPEG1 &&
@@ -35,10 +35,10 @@ index 4d19310..aeabb8c 100644
     case PIPE_VIDEO_CAP_MAX_WIDTH:
        switch (codec) {
 diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
-index 3b9cf51..9dc5379 100644
+index 80643a7..8d0ddd1 100644
 --- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
 +++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
-@@ -818,7 +818,8 @@ nv84_screen_get_video_param(struct pipe_screen *pscreen,
+@@ -863,7 +863,8 @@ nv84_screen_get_video_param(struct pipe_screen *pscreen,
     switch (param) {
     case PIPE_VIDEO_CAP_SUPPORTED:
        codec = u_reduce_video_profile(profile);

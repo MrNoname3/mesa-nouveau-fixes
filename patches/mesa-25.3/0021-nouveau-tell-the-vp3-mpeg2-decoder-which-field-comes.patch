@@ -1,4 +1,4 @@
-From e789a7ea3c6e4dd58251935c3e34af2ae4d6a2e7 Mon Sep 17 00:00:00 2001
+From 650aa34c515145d0366f100687d54705614f563b Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:21:08 +0100
 Subject: [PATCH 21/21] nouveau: tell the vp3 mpeg2 decoder which field comes

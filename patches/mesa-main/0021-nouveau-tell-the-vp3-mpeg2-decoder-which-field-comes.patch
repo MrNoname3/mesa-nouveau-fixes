@@ -1,7 +1,7 @@
-From 847a2433abb7d82995b01602c2aafa84c3d7e033 Mon Sep 17 00:00:00 2001
+From 4d87ec94bfc146cdb0c8adc148b144630ee8817b Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:22:55 +0100
-Subject: [PATCH 21/21] nouveau: tell the vp3 mpeg2 decoder which field comes
+Subject: [PATCH 12/12] nouveau: tell the vp3 mpeg2 decoder which field comes
  second
 
 The VP has to know whether a field picture is the second field of its
