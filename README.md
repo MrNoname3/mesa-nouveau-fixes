@@ -65,7 +65,7 @@ be created with modifiers, which GStreamer's VA plugin asks for once
 surfaces can be exported. 0002 is the series of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
 in Mesa's review, without its last commit, a cleanup that touches other
-drivers. MrNoname3 tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
+drivers. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
 frontend on a GeForce 210 and a GeForce GT 520M; Youssef Mahmoud tested
 the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
 each surface in the VA frontend instead; on the GT 240M both give the same
@@ -80,9 +80,9 @@ branch, with the rest of 1.10.0.
 
 <a id="0022-0028--h264-on-vp2"></a>
 
-#### 0022–0028 · H.264 on VP2 goes wrong, hangs the GPU or plays too slowly, by MrNoname3
+#### 0022–0028 · H.264 on VP2 goes wrong, hangs the GPU or plays too slowly, by **MrNoname3**
 
-**These seven patches are MrNoname3's work.** MrNoname3 found the bugs in
+**These seven patches are MrNoname3's work.** **MrNoname3** found the bugs in
 the VP2 decoder (`nv84_*`, GeForce 8 and 9 and GT200 GPUs), fixed them and
 tested the fixes on a GeForce 9800 GT (G92), with the patches here for
 Mesa 25.2 and 26.0 and with Mesa main:
@@ -110,7 +110,7 @@ Mesa 25.2 and 26.0 and with Mesa main:
 
 With all seven, nine H.264 clips at 720p and 1080p, two with temporal
 direct prediction and some with up to 16 references, match software
-decoding frame for frame, with no GPU errors. MrNoname3's 1080p decoding
+decoding frame for frame, with no GPU errors. **MrNoname3**'s 1080p decoding
 speeds on the 9800 GT, with the frames kept in VA surfaces:
 
 | Clip | Without 0028 | With 0028 |
@@ -119,7 +119,7 @@ speeds on the 9800 GT, with the frames kept in VA surfaces:
 | h264-1080-25 | 27.3 fps | **48.4 fps** |
 | bbb-1080-ref4 | 26.1 fps | **46.2 fps** |
 
-There are no before/after GIFs for 0022 to 0028: MrNoname3 kindly
+There are no before/after GIFs for 0022 to 0028: **MrNoname3** kindly
 contributed them after trying this repository on a GeForce 9800 GT (G92,
 VP2), and there is no VP2 card here to record them.
 
@@ -327,7 +327,7 @@ its own decode wrong from the second field on, with no error, and a stream
 that also has interlaced frames hung the video engine. NVIDIA's driver
 loads a different microcode into the decoder for each type of VC-1
 picture, progressive, field or interlaced frame, as traces of it that
-MrNoname3 recorded with valgrind-mmt showed; nouveau always loaded the one
+**MrNoname3** recorded with valgrind-mmt showed; nouveau always loaded the one
 for progressive pictures. 0015 loads all three and picks one for each
 picture. On the GT 240M, FFmpeg's interlaced streams SA10143 and
 ilaced_twomv now match software decoding, ilaced_twomv with 0018 too.
@@ -338,7 +338,7 @@ Below, SA10143 in mpv.
        alt="A fairground ride against a blue sky, in mpv. Without 0015 blocks cover the sky and the picture breaks up; with 0015 the GPU decodes it clean, and no frame of the 30 differs from software decoding.">
 </p>
 
-So far this is tested on GT21x GPUs, and on Fermi by MrNoname3 on a
+So far this is tested on GT21x GPUs, and on Fermi by **MrNoname3** on a
 GeForce GT 520M. On VP3 and VP5 (GF117, GF119 and Kepler), when
 the firmware files `vuc-vc1-1` or `vuc-vc1-2` are missing, and through
 VDPAU in the `mesa-25.2` series, 0015 refuses interlaced VC-1 pictures
@@ -590,7 +590,7 @@ these patches leave it alone, since there was no VP2 GPU to test them on.
 lets through come from nouveau's video decoder, which Maxwell and later
 lack; it was tested on Kepler. 0014, 0015 and 0018 change code that every
 VP3 to VP5 decoder shares; they were tested on VP4, on the GT 240M, and
-by MrNoname3 on a GeForce 210 and a Fermi GeForce GT 520M. 0015 decodes
+by **MrNoname3** on a GeForce 210 and a Fermi GeForce GT 520M. 0015 decodes
 interlaced VC-1 only on GT21x and Fermi for now and refuses it elsewhere.
 0016 changes code
 every nouveau GPU runs, but only video export reads the size it sets.
@@ -602,7 +602,7 @@ the same way, so 0019 should fix it as well. Both were tested on VP4 only.
 tested on VP4. 0002 changes the decoders of VP2 to VP5 and VA frontend code
 that every Mesa driver runs; with the other drivers, which already had
 progressive buffers, the frontend does what it did before. 0022 to 0028
-change VP2 code only, which the GT 240M never runs; MrNoname3 tested them
+change VP2 code only, which the GT 240M never runs; **MrNoname3** tested them
 on a GeForce 9800 GT.
 
 On Kepler, Kush Chandak tested all ten patches on a GeForce GT 710
