@@ -8,7 +8,7 @@
 
 ### Hardware video decoding in Firefox and Brave on older NVIDIA GPUs
 
-**Mesa fixes for nouveau, GeForce 8 to 700 series: VA-API that browsers can use, H.264 and most VC-1 pictures that match software decoding, no GPU errors on video playback, and GTK 4 menus that draw correctly. On every GPU nouveau runs OpenGL on, from the GeForce FX on: texture clears that work.**
+**Mesa fixes for nouveau, GeForce 8 to 700 series: VA-API that browsers can use, H.264 and most VC-1 pictures that match software decoding, MPEG-2 within the standard's tolerance, no GPU errors on video playback, and GTK 4 menus that draw correctly. On every GPU nouveau runs OpenGL on, from the GeForce FX on: texture clears that work.**
 
 [![Checks](https://github.com/francesco-stimola/mesa-nouveau-fixes/actions/workflows/checks.yml/badge.svg)](https://github.com/francesco-stimola/mesa-nouveau-fixes/actions/workflows/checks.yml)
 [![Latest release](https://img.shields.io/github/v/release/francesco-stimola/mesa-nouveau-fixes?sort=semver&label=release)](https://github.com/francesco-stimola/mesa-nouveau-fixes/releases/latest)
@@ -27,7 +27,7 @@
 nouveau can decode H.264, MPEG-2 and VC-1 in hardware on GeForce 8 (G84 and
 later) to GeForce 700 (Kepler) GPUs. `mpv --hwdec=vaapi-copy` works, but
 browsers never use it, every video start fills the kernel log with GPU
-errors, and some H.264 and VC-1 videos come out wrong. These patches fix
+errors, and some H.264, MPEG-2 and VC-1 videos come out wrong. These patches fix
 that, a GTK 4 bug on GeForce 8 to 300 GPUs, and `glClearTexImage`, which
 since Mesa 25.2 clears textures wrongly on every GPU nouveau runs OpenGL on,
 from the GeForce FX on. Interlaced VC-1 now decodes on the GPU on GT21x
@@ -68,10 +68,8 @@ video post-processor (PPP) writes the whole frame straight into them: bit
 progressive buffers. On VP2 each buffer keeps an interlaced one for the
 decoder, which a shader on the 3D engine weaves into it after each
 picture. On the GT 240M it gives the same frames and the same Firefox CPU
-use as 0002. There was no VP2 GPU to test it on: its weave only ran with
-the GT 240M's own decoder output fed through it. A report from a VP2 GPU,
-here or on the merge request, would help. 0002 stays here until the
-series is merged.
+use as 0002, and MrNoname3 tested the VP2 part on a GeForce 9800 GT. 0002
+stays here until the series is merged.
 
 <p align="center">
   <img src="assets/firefox-export.gif" width="100%"
@@ -186,6 +184,18 @@ log from the day the bug was found: every run of it hangs the GPU.
   <img src="assets/stopped-decoder.gif" width="100%"
        alt="Kernel log. Without 0006: failed to idle channel and warnings in g84_ectx_bind after players were closed while decoding, and the GPU stays hung. With 0006: two decodes stopped after 20 frames leave no messages.">
 </p>
+
+#### 0020 · Joined H.264 streams tear down the decoder
+
+When a new SPS changes the number of reference frames, as where two H.264
+streams are joined or an adaptive stream switches between two versions,
+the VA frontend destroyed the decoder and created a new one, also when the
+stream needed fewer references than before. With 0006 that is safe and
+costs about 17 ms at 1080p on the GT 240M each time; without 0006 each
+teardown may hang the GPU, since the decoder may still be working. 0020
+recreates the decoder only when more references are needed. 0006 stays the
+real fix; 0020 removes one more way to hit the bug. It changes VA frontend
+code that every Mesa driver runs.
 
 #### 0008 · GPU errors with YUYV and UYVY surfaces
 
@@ -313,6 +323,32 @@ conformance streams.
        alt="A terminal. Without 0017: vainfo lists VAProfileH264High10 and all 10 frames of a 10-bit stream differ from software decoding. With 0017: no High10 profile, FFmpeg's hardware setup fails, it decodes the stream in software and all 10 frames match.">
 </p>
 
+#### 0019 · MPEG-2 frames are off by more than the standard allows
+
+MPEG-2 decoders need not match bit for bit: from the same reference frames,
+ISO/IEC 13818-4 lets each sample differ by up to 2 from the reference
+decoder. Since 2019, though, Mesa's VA frontend has handed the drivers the
+MPEG-2 quantiser matrices transposed, rows for columns. On the GT 240M
+intra frames differed from software decoding by up to 30 levels in the
+conformance streams and in a DVD, and by far more with a strongly
+asymmetric matrix; the default matrix is nearly symmetric, which kept the
+error small enough to go unnoticed. 0019 puts the matrices back in order,
+the order the VDPAU frontend already uses, and every MPEG-2 conformance
+stream now stays within the tolerance. It changes VA frontend code that
+every Mesa driver runs: radeon and radeonsi read the same matrices and
+should be fixed too, which is not tested.
+
+#### 0021 · Bottom-field-first MPEG-2 comes out wrong
+
+On VP3 to VP5 decoders, MPEG-2 streams that code each field as a picture
+of its own, bottom field first, decoded wrong, by up to 240 levels: four
+of the conformance streams and two of FFmpeg's samples. The decoder must
+know which field of a frame comes second, and nouveau worked it out from a
+flag that is always 0 in field pictures, so it took every bottom field for
+the second one. 0021 takes a field for the second one when it follows the
+other field of the same frame. Streams with the top field first decode as
+before.
+
 #### 0007 · Converted pictures turn green and magenta
 
 Players that cannot use the decoded surfaces directly ask VA-API to convert
@@ -365,6 +401,7 @@ H.264 decoding is exact, so a correct decoder differs on no frame.
 | FFmpeg's H.264 conformance streams that VP4 decodes | 2784 frames in 48 of 163 streams differ | **none** |
 | FFmpeg's H.264 High 10 streams PPH10I1 to PPH10I7 | decoded on the GPU, every frame wrong | **decoded on the CPU, none differ** |
 | FFmpeg's interlaced VC-1 streams SA10143 and ilaced_twomv | SA10143: 30 of 30 frames differ; ilaced_twomv can hang the video engine | **none** |
+| 46 MPEG-2 conformance streams (ISO/IEC 13818-4) and samples, largest difference in intra frames | up to 30 levels, over 200 in field pictures with the bottom field first | **at most 2, as the standard allows** |
 | Kernel errors during all of the above | `SURF_HEIGHT_OVERRUN` at every video start | **none** |
 | Uniform buffer readbacks, [`tests/ubo-two-contexts.c`](tests/ubo-two-contexts.c): two contexts, one context orphaning its buffer | 40 of 40 and 20 of 20 wrong | **none wrong** |
 | Texture clears with `glClearTexImage`, [`tests/cleartex.c`](tests/cleartex.c): depth and colour | 4083 and 4096 of 4096 texels wrong, `DATA_ERROR` in the kernel log | **none wrong, no kernel errors** |
@@ -376,7 +413,10 @@ wrongly, `slice2_field_aurora4` ([ticket 11360](https://trac.ffmpeg.org/ticket/1
 for it the table uses FFmpeg's reference checksums, which the GPU matches
 with and without the patches. The High 10 and interlaced VC-1 rows were
 measured with every patch but 0017 and 0015 on the left; ilaced_twomv hung
-the video engine on 25 November, without 0015.
+the video engine on 25 November, without 0015. The MPEG-2 row was measured
+with every patch but 0019 and 0021 on the left, against FFmpeg with
+`-idct simple` as in FATE
+([how](docs/TESTING.md#21-mpeg-2-decodes-within-the-idct-tolerance-0019-0021)).
 
 ## Patches
 
@@ -411,6 +451,9 @@ distributions, their own patches included.
 | [0016](#0016--gstreamer-warns-about-a-driver-bug) | nouveau: report the size of exported buffers | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0017](#0017--10-bit-h264-comes-out-wrong) | nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0018](#0018--vc-1-goes-wrong-at-the-bottom-edge) | nouveau: give the vc1 vp the picture height | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0019](#0019--mpeg-2-frames-are-off-by-more-than-the-standard-allows) | frontends/va: don't transpose mpeg2 quantiser matrices | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0020](#0020--joined-h264-streams-tear-down-the-decoder) | frontends/va: recreate the h264 decoder only for more references | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 
 ### Which GPUs need which patches
 
@@ -450,6 +493,9 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0016 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0017 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0018 | | | | ✓ | ✓ | ✓ | ✓ | |
+| 0019 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| 0020 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| 0021 | | | | ✓ | ✓ | ✓ | ✓ | |
 
 0004 fixes the OpenGL driver of every GeForce 8 to 300 GPU, so it matters
 with or without video decoding; so do 0001 and 0013, for texture clears on
@@ -472,7 +518,11 @@ interlaced VC-1 only on GT21x and Fermi for now and refuses it elsewhere.
 0016 changes code
 every nouveau GPU runs, but only video export reads the size it sets.
 0017 changes the profile list of every GPU nouveau decodes H.264 on, VP2
-included.
+included. 0019 and 0020 change VA frontend code that every Mesa driver
+runs, AMD's included, and reach VP2 too: VP2 reads the quantiser matrices
+the same way, so 0019 should fix it as well. Both were tested on VP4 only.
+0021 changes MPEG-2 code that every VP3 to VP5 decoder shares; it was
+tested on VP4.
 
 On Kepler, Kush Chandak tested all ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -551,6 +601,11 @@ removed it in Mesa 26.0. VP4
 (GT21x) is designed for H.264 High up to 1080p30 (level 4.1); 1080p60 is
 beyond it. Sites that serve VP9 or AV1 need an H.264-only setting, such as
 the enhanced-h264ify extension for YouTube.
+
+Use VA-API, not VDPAU. Mesa 25.2, the one of Ubuntu 24.04 and of the PPA
+there, still has a VDPAU driver, which Mesa 25.3 removed: through it, MPEG-2
+hung the GPU of the GT 240M on the first frame, with the patches, until a
+reboot. Ubuntu's own Mesa was not tried.
 
 ### GPU clocks
 
