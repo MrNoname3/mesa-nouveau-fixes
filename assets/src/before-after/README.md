@@ -3,7 +3,9 @@
 How the GIFs in the README's [Fixes](../../../README.md#fixes) section were
 made, on a GeForce GT 240M with Ubuntu's Mesa 25.2.8. "Without"
 is a VA driver built with [`scripts/build-va-driver.sh`](../../../scripts/build-va-driver.sh)
-from every patch but that one; "with" is built from all of them.
+from every patch but that one; "with" is built from all of them. For 0019
+and 0020, "without" is the v1.9.0 package (0001–0018), and for 0021 the
+same patches plus 0019: the patches it also lacks touch other code.
 
 ## Video panels
 
@@ -69,12 +71,35 @@ python3 video-gif.py --diff 32 \
         --note "Difference from software decoding ×32: without 0018 it starts at the bottom edge and creeps up.
 Without 0018, 118 of 120 frames differ from software decoding; with 0018, none." \
         before after vc1-height.gif 0018 0 0 240 104 1.5 100
+
+# 0019: a third panel shows how far the two sequences differ, 16 times
+# over; the numbers in the note come from the comparison of TESTING.md
+# check 21 on the whole stream
+sh grab.sh $WITHOUT Tek-5-long.m2v 0 57 3 before
+sh grab.sh $WITH Tek-5-long.m2v 0 57 3 after
+python3 video-gif.py --diff 16 \
+        --note "Difference ×16 between the two: without 0019 the GPU gets the quantiser matrices transposed.
+In I frames, without 0019 up to 30 levels from software decoding; with 0019 at most 1 (MPEG-2 allows 2)." \
+        before after mpeg2-matrix.gif 0019 272 240 352 240 1.0 100
+
+# 0021: only the frames coded as field pictures come out wrong
+sh grab.sh $WITHOUT sony-ct1.m2v 0 58 2 before
+sh grab.sh $WITH sony-ct1.m2v 0 58 2 after
+python3 video-gif.py \
+        --note "Without 0021 the GPU mixes up which field comes first when a frame starts with the bottom one.
+Largest difference from software decoding: 218 levels without 0021, 3 with it." \
+        before after mpeg2-fields.gif 0021 0 0 352 224 1.25 133
 ```
 
 `SMM0015.rcv` (VC-1 Main) and `SA10143.vc1` (VC-1 Advanced, field
 interlaced) come from [FFmpeg's test suite](https://fate-suite.ffmpeg.org/vc1/),
 `vc1-wmapro.ism` (VC-1 Advanced, 240×104, with B frames) from its
 [`isom` samples](https://fate-suite.ffmpeg.org/isom/).
+`Tek-5-long.m2v` (frame pictures) and `sony-ct1.m2v` (field pictures with
+the bottom field first) are MPEG-2 conformance streams (ISO/IEC 13818-4),
+from the copy at
+[samples.ffmpeg.org](https://samples.ffmpeg.org/MPEG-VOB/mpeg2dec-streams/):
+`tek/Tek-5-long/stream` and `sony/sony-ct1/stream`.
 
 ## Terminal panels
 
@@ -118,4 +143,14 @@ python3 term-gif.py term/0016-before.txt term/0016-after.txt export-size.gif 001
 
 ```sh
 python3 term-gif.py term/0017-before.txt term/0017-after.txt h264-high10.gif 0017
+```
+
+0020's transcripts count the GPU channels Mesa opens, one for each
+decoder, and time the decode. `refs-switch.h264` is made like
+`switch.h264` in [TESTING.md](../../../docs/TESTING.md) check 22; the
+fixed counts in the comments come from two streams that repeat the
+6-reference or the 1-reference part 20 times.
+
+```sh
+python3 term-gif.py term/0020-before.txt term/0020-after.txt h264-joined.gif 0020
 ```

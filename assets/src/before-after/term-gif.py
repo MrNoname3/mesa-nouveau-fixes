@@ -75,7 +75,13 @@ for shown in range(0, rows + 1):
     durations.append(900 if shown == 0 else 700 if "$" in nxt else 350)
 durations[-1] = 4000
 
-palette = frames[-1].quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+# Large swatches keep the label colours exact in the palette.
+sample = Image.new("RGB", (size[0], size[1] + 40), BG)
+sample.paste(frames[-1], (0, 0))
+swatch = ImageDraw.Draw(sample)
+for k, (_, colour) in enumerate(LABELS):
+    swatch.rectangle((k * 200, size[1], k * 200 + 199, size[1] + 39), fill=colour)
+palette = sample.quantize(colors=64, method=Image.Quantize.MEDIANCUT)
 gif = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
 gif[0].save(out, save_all=True, append_images=gif[1:], duration=durations,
             loop=0, optimize=True, disposal=1)
