@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 - 2026-11-28
 
 - **0019, MPEG-2 quantiser matrices.** Since 2019 Mesa's VA frontend has
   handed the drivers the MPEG-2 quantiser matrices transposed, so every
@@ -22,6 +22,11 @@
   references are needed. On nouveau tearing down a busy decoder is only
   safe with 0006, which stays the real fix; 0020 removes one more chance
   to hit it.
+- **VDPAU.** The README now advises VA-API over VDPAU, which only the
+  `mesa-25.2` series still has: through VDPAU, MPEG-2 hung the GPU of the
+  GT 240M on the first frame.
+- MrNoname3 tested the VP2 part of the series that replaces 0002 in Mesa's
+  review on a GeForce 9800 GT: thanks!
 
 ## 1.9.0 - 2026-11-27
 

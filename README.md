@@ -191,11 +191,18 @@ When a new SPS changes the number of reference frames, as where two H.264
 streams are joined or an adaptive stream switches between two versions,
 the VA frontend destroyed the decoder and created a new one, also when the
 stream needed fewer references than before. With 0006 that is safe and
-costs about 17 ms at 1080p on the GT 240M each time; without 0006 each
+costs 16–17 ms at 1080p on the GT 240M each time; without 0006 each
 teardown may hang the GPU, since the decoder may still be working. 0020
 recreates the decoder only when more references are needed. 0006 stays the
 real fix; 0020 removes one more way to hit the bug. It changes VA frontend
-code that every Mesa driver runs.
+code that every Mesa driver runs. Below, 20 joined 1080p parts whose
+reference count changes 19 times; the left side is release 1.9.0, which
+also lacks 0019 and 0021, both MPEG-2 only.
+
+<p align="center">
+  <img src="assets/h264-joined.gif" width="100%"
+       alt="Two terminals decoding 20 joined 1080p H.264 parts whose reference count changes 19 times. Without 0020: 22 GPU channels against 3 with a fixed reference count, so a new decoder at each change, and 5.000 seconds, about 16 ms lost at each change. With 0020: 3 channels, the decoder is created once, and 4.696 seconds, no time lost.">
+</p>
 
 #### 0008 · GPU errors with YUYV and UYVY surfaces
 
@@ -336,7 +343,16 @@ error small enough to go unnoticed. 0019 puts the matrices back in order,
 the order the VDPAU frontend already uses, and every MPEG-2 conformance
 stream now stays within the tolerance. It changes VA frontend code that
 every Mesa driver runs: radeon and radeonsi read the same matrices and
-should be fixed too, which is not tested.
+should be fixed too, which is not tested. The error is too small to see,
+so a third panel shows how far the two sides differ, 16 times over. Below,
+the "flower garden" stream of the conformance suite (tek-5-long); the left
+side is release 1.9.0, which also lacks 0020 and 0021, neither of which
+touches this stream.
+
+<p align="center">
+  <img src="assets/mpeg2-matrix.gif" width="100%"
+       alt="A flower bed behind a tree trunk in three panels. Without 0019 and with 0019 look alike; the difference panel, 16 times over, shows changes across all the fine detail. In intra frames, without 0019 up to 30 levels from software decoding; with 0019 at most 1, where MPEG-2 allows 2.">
+</p>
 
 #### 0021 · Bottom-field-first MPEG-2 comes out wrong
 
@@ -347,7 +363,13 @@ know which field of a frame comes second, and nouveau worked it out from a
 flag that is always 0 in field pictures, so it took every bottom field for
 the second one. 0021 takes a field for the second one when it follows the
 other field of the same frame. Streams with the top field first decode as
-before.
+before. Below, the conformance stream sony-ct1; the left side also lacks
+0020, which is H.264 only.
+
+<p align="center">
+  <img src="assets/mpeg2-fields.gif" width="100%"
+       alt="Two dancers on a stage. Without 0021 the frames coded as fields break up into coloured blocks and stripes, so the picture comes and goes; with 0021 it is clean. Largest difference from software decoding: 218 levels without 0021, 3 with it.">
+</p>
 
 #### 0007 · Converted pictures turn green and magenta
 
