@@ -186,7 +186,7 @@ LD_LIBRARY_PATH=$HOME/nvfix-gl GSK_RENDERER=ngl nautilus
 Stock Mesa draws the menu and the window behind it shrunken or stretched; the
 patched driver draws them like `GSK_RENDERER=gl` does.
 
-## 8. H.264 frames match software decoding (0005)
+## 8. H.264 frames match software decoding (0005, 0027)
 
 H.264 decoding is exact: every correct decoder outputs the same pixels, so
 compare the MD5 of every frame decoded on the GPU with software decoding. The
@@ -205,6 +205,11 @@ diff <(grep -v '^#' sw.md5 | cut -d, -f6) <(grep -v '^#' hw.md5 | cut -d, -f6) |
 The last command prints how many frames differ. From a 10-second 1080p clip
 of Big Buck Bunny, the driver without 0005 gets 296 of 300 frames wrong; with
 0005 it gets none.
+
+VP2 GPUs have the same bug in their own decoder, which 0027 fixes. On a
+GeForce 9800 GT MrNoname3 got 1699 of 1800 and 870 of 900 frames wrong in
+two clips encoded with `-direct-pred temporal` without 0027, and none with
+it; 0022 to 0026 are needed for clean runs there.
 
 [`tests/h264-conformance.sh`](../tests/h264-conformance.sh) runs the same
 comparison on FFmpeg's copy of the H.264 conformance streams, about 160 of

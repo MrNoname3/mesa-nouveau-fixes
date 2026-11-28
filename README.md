@@ -48,33 +48,66 @@ show the commands' output, shortened
 #### 0002 · Firefox decodes on the CPU
 
 Firefox and Chromium only take decoded frames through
-`vaExportSurfaceHandle`. nouveau decodes into interlaced buffers, with the
+`vaExportSurfaceHandle`. nouveau decoded into interlaced buffers, with the
 two fields in separate layers; no DRM PRIME layout describes that, so Mesa
-refuses to export them. Firefox falls back to software decoding, which an
+refused to export them. Firefox falls back to software decoding, which an
 older CPU cannot sustain at 1080p, and `mpv --hwdec=vaapi` needs a
-conversion. 0002 weaves the two fields into a progressive NV12 copy on the
-GPU when a surface is first exported, and refreshes the copy after every
-decode, video processing or `vaPutImage` into that surface; drivers that
-decode into progressive buffers never take that path. The exported frames
-match software decoding up to rounding: 0.05 on a 0–255 scale on average.
+conversion.
 
-In Mesa's review the VA frontend should no longer handle interlaced
-surfaces, so in
+0002 gives nouveau's decoders progressive buffers, and the VA frontend no
+longer asks for interlaced ones. On VP3 to VP5 the video post-processor
+(PPP) writes the whole frame straight into them: bit 4 of its method 0x700
+selects field output, and 0002 clears it for progressive buffers. On VP2
+each buffer keeps an interlaced one for the decoder, which a shader on the
+3D engine weaves into it after each picture; on a GeForce 9800 GT that
+costs no measurable time. On GF100 and later GPUs video buffers can also
+be created with modifiers, which GStreamer's VA plugin asks for once
+surfaces can be exported. 0002 is the series of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
-0002 is replaced by a series that gives nouveau's decoders progressive
-buffers, and the frontend drops interlaced surfaces. On VP3 to VP5 the
-video post-processor (PPP) writes the whole frame straight into them: bit
-4 of its method 0x700 selects field output, and the series clears it for
-progressive buffers. On VP2 each buffer keeps an interlaced one for the
-decoder, which a shader on the 3D engine weaves into it after each
-picture. On the GT 240M it gives the same frames and the same Firefox CPU
-use as 0002, and MrNoname3 tested the VP2 part on a GeForce 9800 GT. 0002
-stays here until the series is merged.
+in Mesa's review, without its last commit, a cleanup that touches other
+drivers. MrNoname3 tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
+frontend on a GeForce 210 and a GeForce GT 520M; Youssef Mahmoud tested
+the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
+each surface in the VA frontend instead; on the GT 240M both give the same
+frames and the same Firefox CPU use. The old 0002 stays on the
+[`legacy`](https://github.com/francesco-stimola/mesa-nouveau-fixes/tree/legacy)
+branch, with the rest of 1.10.0.
 
 <p align="center">
   <img src="assets/firefox-export.gif" width="100%"
        alt="Firefox decoder log. Without 0002: vaExportSurfaceHandle fails and Firefox decodes 472 frames on the CPU in 20 seconds, some of them late. With 0002: 479 frames decoded on the GPU, none on the CPU.">
 </p>
+
+<a id="0022-0027--h264-on-vp2"></a>
+
+#### 0022–0027 · H.264 on VP2 goes wrong or hangs the GPU
+
+MrNoname3 found these bugs in the VP2 decoder (`nv84_*`, GeForce 8 and 9
+and GT200 GPUs), fixed them and tested the fixes on a GeForce 9800 GT
+(G92), with the patches here for Mesa 25.2 and 26.0 and with Mesa main:
+
+- 0022: the rings were cleared through a surface on the stack with fields
+  left unset, which gave `DATA_ERROR INVALID_BITFIELD` at decoder
+  creation;
+- 0023: a decoder was destroyed without waiting for the video engines, as
+  0006 fixes for VP3 to VP5; the BSP engine could hang;
+- 0024: a picture could get the motion-vector slot of a reference still in
+  use: 27 to 53 frames wrong in three clips;
+- 0025: the mbring clear wrote 4760 rows whatever the buffer's size, so a
+  720p video with 3 references ended in an `RT_FAULT` and a PGRAPH hang;
+- 0026: parts of the vpring were left uncleared, and about 1 decoder start
+  in 40 mixed up the fields;
+- 0027: references changed places in the reference tables at every
+  picture, so B pictures with temporal direct prediction came out wrong,
+  1699 of 1800 frames in one clip: the bug 0005 fixes on VP3 to VP5.
+
+With all six, nine H.264 clips at 720p and 1080p, two with temporal direct
+prediction and some with up to 16 references, match software decoding
+frame for frame, with no GPU errors. VP2 decodes 1080p H.264 at 26 to 27
+frames a second on the 9800 GT, with or without them. There are no
+before/after GIFs for 0022 to 0027: MrNoname3 kindly contributed them
+after trying this repository on a GeForce 9800 GT (G92, VP2), and there is
+no VP2 card here to record them.
 
 #### 0003 · Hardware decoding stops when a clip loops
 
@@ -411,7 +444,7 @@ patches too.
 Measured on a GeForce GT 240M (GT216, VP4) with Mesa 25.2.8 as Ubuntu 24.04
 ships it, Firefox 158, and the GPU at its highest performance level
 ([GPU clocks](#gpu-clocks)). Frames are compared with software decoding by
-MD5 ([how](docs/TESTING.md#8-h264-frames-match-software-decoding-0005)):
+MD5 ([how](docs/TESTING.md#8-h264-frames-match-software-decoding-0005-0027)):
 H.264 decoding is exact, so a correct decoder differs on no frame.
 
 | | Mesa 25.2.8 | Mesa 25.2.8 + these patches |
@@ -456,7 +489,7 @@ distributions, their own patches included.
 | Patch | Commit | In Mesa |
 |---|---|---|
 | [0001](#0001-0013--gpu-errors-at-every-video-start) | nv50,nvc0: don't read pipe_surface templates as nv50_surface in clears | **merged**, [!46135](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46135) |
-| [0002](#0002--firefox-decodes-on-the-cpu) | frontends/va: export interlaced surfaces through a progressive copy | replaced in review by a driver series, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0002](#0002--firefox-decodes-on-the-cpu) | nouveau: give video decoders progressive buffers | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0003](#0003--hardware-decoding-stops-when-a-clip-loops) | nouveau/winsys: pass the drm fd when deleting subchannel objects | **merged**, [!46224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46224) |
 | [0004](#0004--garbled-gtk-4-menus) | nv50: only push constant buffer updates through a current binding | **merged**, [!46224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46224) |
 | [0005](#0005--blocks-in-moving-areas-of-h264-videos) | nouveau: keep H.264 references in the same VP slot | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
@@ -476,6 +509,12 @@ distributions, their own patches included.
 | [0019](#0019--mpeg-2-frames-are-off-by-more-than-the-standard-allows) | frontends/va: don't transpose mpeg2 quantiser matrices | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0020](#0020--joined-h264-streams-tear-down-the-decoder) | frontends/va: recreate the h264 decoder only for more references | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0022](#0022-0027--h264-on-vp2) | nouveau: zero the vp2 decoder's ring surface before clearing it | – |
+| [0023](#0022-0027--h264-on-vp2) | nouveau: wait for the video engines before destroying a vp2 decoder | – |
+| [0024](#0022-0027--h264-on-vp2) | nouveau: give every vp2 picture a motion-vector slot no reference holds | – |
+| [0025](#0022-0027--h264-on-vp2) | nouveau: clear only the mbring the vp2 decoder allocated | – |
+| [0026](#0022-0027--h264-on-vp2) | nouveau: clear the whole vpring when a vp2 decoder is created | – |
+| [0027](#0022-0027--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 
 ### Which GPUs need which patches
 
@@ -518,6 +557,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0019 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0020 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0021 | | | | ✓ | ✓ | ✓ | ✓ | |
+| 0022–0027 | | | ✓ | | | | | |
 
 0004 fixes the OpenGL driver of every GeForce 8 to 300 GPU, so it matters
 with or without video decoding; so do 0001 and 0013, for texture clears on
@@ -544,7 +584,11 @@ included. 0019 and 0020 change VA frontend code that every Mesa driver
 runs, AMD's included, and reach VP2 too: VP2 reads the quantiser matrices
 the same way, so 0019 should fix it as well. Both were tested on VP4 only.
 0021 changes MPEG-2 code that every VP3 to VP5 decoder shares; it was
-tested on VP4.
+tested on VP4. 0002 changes the decoders of VP2 to VP5 and VA frontend code
+that every Mesa driver runs; with the other drivers, which already had
+progressive buffers, the frontend does what it did before. 0022 to 0027
+change VP2 code only, which the GT 240M never runs; MrNoname3 tested them
+on a GeForce 9800 GT.
 
 On Kepler, Kush Chandak tested all ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -690,6 +734,15 @@ problems that also happen without these patches to
 
 Pull requests with fixes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md)
 says what they need.
+
+## Thanks
+
+- **MrNoname3** wrote 0022 to 0027, recorded the traces of NVIDIA's driver
+  that 0015 is based on, and tested 0002, 0005, 0006, 0011, 0014, 0015 and
+  0018 on a GeForce 9800 GT, a GeForce 210 and a GeForce GT 520M.
+- **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
+  Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
+  GK104.
 
 ## License
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.0 - 2026-11-28
+
+- **0002 is now the driver series of Mesa's review.** nouveau's decoders
+  get progressive buffers, which the VA frontend can export, instead of
+  the progressive copy that 0002 made in the frontend up to 1.10.0. On VP3
+  to VP5 the video post-processor writes the whole frame, on VP2 a shader
+  on the 3D engine weaves the fields after each picture, and on GF100 and
+  later video buffers can be created with modifiers, for GStreamer's VA
+  plugin. It is
+  [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
+  without its last commit, a cleanup that touches other drivers; on Mesa
+  25.2 the weave shader uses `nir_txf_deref()`. The old 0002 stays on the
+  `legacy` branch, with the rest of 1.10.0.
+- **0022 to 0027, H.264 on VP2, by MrNoname3.** Six fixes for the VP2
+  decoder of GeForce 8, 9 and GT200 GPUs: GPU errors at decoder creation,
+  decoders destroyed while the engines still work, motion vectors and
+  reference places that gave wrong frames (temporal direct B pictures
+  included), an mbring clear that ended in a GPU hang with a 720p video,
+  and an uncleared vpring that sometimes mixed up the fields. MrNoname3
+  wrote and tested them on a GeForce 9800 GT: thanks! 0027 is also in
+  !46660.
+- **Tested-by.** The patches carry the `Tested-by` lines of the same
+  commits in Mesa, for Youssef Mahmoud and MrNoname3, and the README has a
+  section that thanks them.
+
 ## 1.10.0 - 2026-11-28
 
 - **0019, MPEG-2 quantiser matrices.** Since 2019 Mesa's VA frontend has
@@ -254,7 +279,7 @@
   The GPU's frames match FFmpeg's reference checksums, with and without the
   patches. With all the patches no conformance stream differs now; stock
   Mesa gets 48 of them wrong. The known issue in the README is gone, and
-  [check 8](https://github.com/francesco-stimola/mesa-nouveau-fixes/blob/main/docs/TESTING.md#8-h264-frames-match-software-decoding-0005)
+  [check 8](https://github.com/francesco-stimola/mesa-nouveau-fixes/blob/main/docs/TESTING.md#8-h264-frames-match-software-decoding-0005-0027)
   shows how to compare that stream with the reference.
 - **PPA.** [ppa:francesco-stimola/mesa-nouveau-fixes](https://launchpad.net/~francesco-stimola/+archive/ubuntu/mesa-nouveau-fixes)
   has all eleven patches for Ubuntu 24.04 and 26.04: `sudo apt upgrade`
