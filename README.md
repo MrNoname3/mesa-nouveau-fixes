@@ -80,11 +80,12 @@ branch, with the rest of 1.10.0.
 
 <a id="0022-0028--h264-on-vp2"></a>
 
-#### 0022–0028 · H.264 on VP2 goes wrong, hangs the GPU or plays too slowly
+#### 0022–0028 · H.264 on VP2 goes wrong, hangs the GPU or plays too slowly, by MrNoname3
 
-MrNoname3 found these bugs in the VP2 decoder (`nv84_*`, GeForce 8 and 9
-and GT200 GPUs), fixed them and tested the fixes on a GeForce 9800 GT
-(G92), with the patches here for Mesa 25.2 and 26.0 and with Mesa main:
+**These seven patches are MrNoname3's work.** MrNoname3 found the bugs in
+the VP2 decoder (`nv84_*`, GeForce 8 and 9 and GT200 GPUs), fixed them and
+tested the fixes on a GeForce 9800 GT (G92), with the patches here for
+Mesa 25.2 and 26.0 and with Mesa main:
 
 - 0022: the rings were cleared through a surface on the stack with fields
   left unset, which gave `DATA_ERROR INVALID_BITFIELD` at decoder
