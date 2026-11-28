@@ -1,7 +1,7 @@
 From c6962bca20407cf5c25126c905ccbc303f4311c4 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 15:59:58 +0100
-Subject: [PATCH 15/18] nouveau: pick the vc1 microcode for each picture type
+Subject: [PATCH 15/21] nouveau: pick the vc1 microcode for each picture type
 
 nouveau loads vuc-vc1-0 for every VC-1 picture. NVIDIA's driver loads
 vuc-vc1-1 for fields and vuc-vc1-2 for interlaced frames: with the

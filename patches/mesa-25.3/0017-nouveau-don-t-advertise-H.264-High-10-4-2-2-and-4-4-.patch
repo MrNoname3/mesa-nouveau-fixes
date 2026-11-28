@@ -1,7 +1,7 @@
 From 2fd90e883382e089a5dac9dfd5a0a82ea4a5bd0b Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 19:59:39 +0100
-Subject: [PATCH 17/18] nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4
+Subject: [PATCH 17/21] nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4
 
 The VP2 to VP5 decoders only handle 8-bit 4:2:0 H.264: they take NV12
 surfaces only and never read the bit depth or chroma format. Both

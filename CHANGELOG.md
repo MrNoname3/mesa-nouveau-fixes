@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- **0019, MPEG-2 quantiser matrices.** Since 2019 Mesa's VA frontend has
+  handed the drivers the MPEG-2 quantiser matrices transposed, so every
+  intra frame differed from software decoding by more than the standard
+  allows: by up to 30 levels in the conformance streams and in a DVD, and
+  by far more with a strongly asymmetric matrix. 0019 puts them back in
+  the right order. On the GT 240M every MPEG-2 conformance stream (ISO/IEC
+  13818-4) now stays within the IDCT tolerance. radeon and radeonsi read
+  the same matrices and should be fixed too, but that is not tested.
+- **0021, MPEG-2 field pictures with the bottom field first.** nouveau
+  worked out which field of a frame came second from a flag that is
+  always 0 in field pictures, so streams whose frames start with the
+  bottom field decoded with large errors. 0021 works it out from the order
+  in which the fields arrive.
+- **0020, H.264 decoder recreated less often. It goes with 0006.** The VA
+  frontend destroyed and recreated the decoder whenever a new SPS changed
+  the number of reference frames, also when it went down, for example
+  where two streams are joined. 0020 recreates it only when more
+  references are needed. On nouveau tearing down a busy decoder is only
+  safe with 0006, which stays the real fix; 0020 removes one more chance
+  to hit it.
+
 ## 1.9.0 - 2026-11-27
 
 - **0015 now decodes interlaced VC-1 on the GPU.** NVIDIA's driver loads a

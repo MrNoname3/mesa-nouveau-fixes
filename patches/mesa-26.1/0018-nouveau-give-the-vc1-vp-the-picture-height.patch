@@ -1,7 +1,7 @@
 From d9b2f2764910d0b77b2e4911484f97be963c15c0 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 19:40:35 +0100
-Subject: [PATCH 18/18] nouveau: give the vc1 vp the picture height
+Subject: [PATCH 18/21] nouveau: give the vc1 vp the picture height
 
 The VC-1 VP parameters take the macroblock-aligned height, while NVIDIA's
 driver passes the picture height there, 1080 for a 1920x1080 stream. When

@@ -485,3 +485,55 @@ curl -O https://fate-suite.ffmpeg.org/isom/vc1-wmapro.ism
 
 With 0018 no frame of the 120 differs. Without it 118 do, from the bottom
 edge up: VP took the height rounded up to 112 lines.
+
+## 21. MPEG-2 decodes within the IDCT tolerance (0019, 0021)
+
+VP3 to VP5. MPEG-2 decoders do not have to match bit for bit: ISO/IEC
+13818-4 only asks that, from the same reference frames, no sample differs
+by more than 2 from the reference decoder, so P and B frames drift by a
+few levels. `tcela-6-slices` is one of the MPEG-2 conformance streams,
+`t.mpg` one of FFmpeg's samples, with field pictures and the bottom field
+first. This prints the largest difference from software decoding, in the
+Y plane, over all frames:
+
+```sh
+curl -o tcela-6.m2v https://samples.ffmpeg.org/MPEG-VOB/mpeg2dec-streams/tcela/tcela-6-slices/stream
+curl -O https://fate-suite.ffmpeg.org/mpeg2/t.mpg
+for f in tcela-6.m2v t.mpg; do
+  s=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=s=x:p=0 $f | cut -d x -f 1,2)
+  ffmpeg -v error -flags +bitexact -idct simple -i $f -an -pix_fmt nv12 -f rawvideo -y sw.nv12
+  LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -hwaccel vaapi -hwaccel_output_format vaapi -i $f -an \
+         -vf hwdownload,format=nv12 -f rawvideo -y hw.nv12
+  ffmpeg -v error -f rawvideo -pix_fmt nv12 -s $s -i hw.nv12 -f rawvideo -pix_fmt nv12 -s $s -i sw.nv12 \
+         -lavfi "[0]format=yuv420p[a];[1]format=yuv420p[b];[a][b]blend=all_mode=difference,signalstats,metadata=print:file=-" \
+         -f null - | grep -o 'YMAX=[0-9]*' | cut -d = -f 2 | sort -n | tail -1
+done
+```
+
+With 0019 and 0021 both stay at a few levels: 2 for `tcela-6`, 7 for
+`t.mpg` on a GeForce GT 240M. Without 0019 `tcela-6` reaches 23, in its
+intra frame too; without 0021 `t.mpg` goes over 200.
+
+## 22. H.264 keeps one decoder when the reference count changes (0020)
+
+Two short 1080p segments, one with 6 reference frames and one with 1,
+joined ten times. Each segment has its own SPS, so the reference count
+changes 19 times in one stream:
+
+```sh
+ffmpeg -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 -t 0.5 -c:v libx264 \
+       -x264-params ref=6:bframes=3 -pix_fmt yuv420p -f h264 seg6.h264
+ffmpeg -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 -t 0.5 -c:v libx264 \
+       -x264-params ref=1:bframes=0 -pix_fmt yuv420p -f h264 seg1.h264
+for i in 1 2 3 4 5 6 7 8 9 10; do cat seg6.h264 seg1.h264; done > switch.h264
+ffmpeg -v error -i switch.h264 -pix_fmt yuv420p -f framemd5 sw.md5
+LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -hwaccel vaapi -i switch.h264 -pix_fmt yuv420p -f framemd5 hw.md5
+diff <(grep -v '^#' sw.md5 | cut -d, -f6) <(grep -v '^#' hw.md5 | cut -d, -f6) | grep -c '^>'
+```
+
+No frame of the 300 differs, with or without 0020. Without it the VA
+frontend destroys and recreates the decoder at each of the 19 changes
+(about 17 ms each on a GeForce GT 240M, which `ffmpeg -benchmark` shows);
+with it the decoder is created once. On stock Mesa, without 0006, each
+recreation tears down a decoder that may still be working: run this check
+there only if you can reboot.

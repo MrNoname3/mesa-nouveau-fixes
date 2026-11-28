@@ -1,7 +1,7 @@
 From cf68fc30ef0da89bc2af203c8b422a55e5c09c44 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Mon, 2 Nov 2026 10:12:21 +0100
-Subject: [PATCH 11/18] nvc0: accept tiled modifiers for planar YUV formats
+Subject: [PATCH 11/21] nvc0: accept tiled modifiers for planar YUV formats
 
 nvc0 derives the storage type of a modifier from the block size of the
 format, which planar YUV formats don't have, so it accepts only LINEAR

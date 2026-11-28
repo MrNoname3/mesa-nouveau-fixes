@@ -1,7 +1,7 @@
 From fab6a9b3638263640aab8d1e85c15acb79f55426 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 12:21:59 +0200
-Subject: [PATCH 03/18] nouveau/winsys: pass the drm fd when deleting
+Subject: [PATCH 03/21] nouveau/winsys: pass the drm fd when deleting
  subchannel objects
 
 nouveau_object_subchan_del() hands obj->parent->handle, the channel id,
