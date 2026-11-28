@@ -13,12 +13,14 @@
   without its last commit, a cleanup that touches other drivers; on Mesa
   25.2 the weave shader uses `nir_txf_deref()`. The old 0002 stays on the
   `legacy` branch, with the rest of 1.10.0.
-- **0022 to 0027, H.264 on VP2, by MrNoname3.** Six fixes for the VP2
+- **0022 to 0028, H.264 on VP2, by MrNoname3.** Six fixes for the VP2
   decoder of GeForce 8, 9 and GT200 GPUs: GPU errors at decoder creation,
   decoders destroyed while the engines still work, motion vectors and
   reference places that gave wrong frames (temporal direct B pictures
   included), an mbring clear that ended in a GPU hang with a 720p video,
-  and an uncleared vpring that sometimes mixed up the fields. MrNoname3
+  and an uncleared vpring that sometimes mixed up the fields. With 0028
+  the two video engines work on consecutive frames at once, and 1080p
+  H.264 decodes at 46 to 48 frames a second instead of 26 to 27. MrNoname3
   wrote and tested them on a GeForce 9800 GT: thanks! 0027 is also in
   !46660.
 - **Tested-by.** The patches carry the `Tested-by` lines of the same
