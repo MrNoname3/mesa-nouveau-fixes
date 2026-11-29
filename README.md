@@ -64,7 +64,7 @@ costs no measurable time. On GF100 and later GPUs video buffers can also
 be created with modifiers, which GStreamer's VA plugin asks for once
 surfaces can be exported. 0002 is four commits of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
-in Mesa's review, which also carries 0027, 0029 and a cleanup that
+in Mesa's review, which also carries 0022 to 0029 and a cleanup that
 touches other drivers, left out here. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
 frontend on a GeForce 210 and a GeForce GT 520M; Youssef Mahmoud tested
 the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
@@ -118,6 +118,10 @@ speeds on the 9800 GT, with the frames kept in VA surfaces:
 | h264-1080 (30 fps) | 26.5 fps | **47.4 fps** |
 | h264-1080-25 | 27.3 fps | **48.4 fps** |
 | bbb-1080-ref4 | 26.1 fps | **46.2 fps** |
+
+All seven are in review in
+[!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660),
+with **MrNoname3** as their author.
 
 There are no before/after GIFs for 0022 to 0028: **MrNoname3** kindly
 contributed them after trying this repository on a GeForce 9800 GT (G92,
@@ -538,13 +542,13 @@ distributions, their own patches included.
 | [0019](#0019--mpeg-2-frames-are-off-by-more-than-the-standard-allows) | frontends/va: don't transpose mpeg2 quantiser matrices | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0020](#0020--joined-h264-streams-tear-down-the-decoder) | frontends/va: recreate the h264 decoder only for more references | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0022](#0022-0028--h264-on-vp2) | nouveau: zero the vp2 decoder's ring surface before clearing it | – |
-| [0023](#0022-0028--h264-on-vp2) | nouveau: wait for the video engines before destroying a vp2 decoder | – |
-| [0024](#0022-0028--h264-on-vp2) | nouveau: give every vp2 picture a motion-vector slot no reference holds | – |
-| [0025](#0022-0028--h264-on-vp2) | nouveau: clear only the mbring the vp2 decoder allocated | – |
-| [0026](#0022-0028--h264-on-vp2) | nouveau: clear the whole vpring when a vp2 decoder is created | – |
+| [0022](#0022-0028--h264-on-vp2) | nouveau: zero the vp2 decoder's ring surface before clearing it | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0023](#0022-0028--h264-on-vp2) | nouveau: wait for the video engines before destroying a vp2 decoder | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0024](#0022-0028--h264-on-vp2) | nouveau: give every vp2 picture a motion-vector slot no reference holds | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0025](#0022-0028--h264-on-vp2) | nouveau: clear only the mbring the vp2 decoder allocated | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0026](#0022-0028--h264-on-vp2) | nouveau: clear the whole vpring when a vp2 decoder is created | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0027](#0022-0028--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
-| [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | – |
+| [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0029](#0029--converted-pictures-lose-detail) | vl/compositor: don't weave progressive buffers in YUV conversions | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 
 ### Which GPUs need which patches
